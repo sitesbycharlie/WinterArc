@@ -301,6 +301,7 @@ select.sess-select{border-radius:999px;padding:8px 14px;background:rgba(95,211,2
 
 /* review */
 .rv-row{padding:10px 0;}
+.rv-prline{font-size:12px;font-weight:800;color:#ffc163;margin:-4px 0 10px;letter-spacing:.3px;}
 .rv-ic{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;background:rgba(255,255,255,.05);}
 
 /* toast */
@@ -327,6 +328,27 @@ select.sess-select{border-radius:999px;padding:8px 14px;background:rgba(95,211,2
 .rv-toggle svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.2;transition:transform .3s var(--ease);}
 .rv-open .rv-toggle svg{transform:rotate(180deg);}
 .set-row .sl{font-size:12px;}
+
+.backup-nudge{display:flex;align-items:center;gap:14px;border-color:rgba(255,193,99,.35);background:linear-gradient(150deg,rgba(255,193,99,.10),rgba(255,193,99,.02) 60%),var(--card);}
+.backup-nudge[hidden]{display:none;}
+.bn-text{flex:1;min-width:0;} .bn-sub{font-size:13px;color:var(--fg-dim);line-height:1.45;}
+.bn-btn{width:auto !important;padding:11px 16px !important;flex-shrink:0;}
+.pr-count{display:flex;align-items:baseline;gap:10px;margin:10px 0 6px;}
+.pr-count span{font-family:'Unbounded',sans-serif;font-weight:700;font-size:44px;line-height:1;background:linear-gradient(120deg,#ffd27a,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.pr-count small{font-size:12px;color:var(--fg-dim);text-transform:uppercase;letter-spacing:1px;font-weight:700;}
+.pr-row{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.pr-row:last-child{border-bottom:none;}
+.pr-row .d{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--fg-dim);}
+.pr-row .n{font-weight:700;font-size:13px;min-width:0;}
+.pr-row .n small{display:block;font-family:'JetBrains Mono',monospace;font-weight:400;font-size:11px;color:var(--fg-dim);margin-top:2px;}
+.pr-row .g{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;color:#ffc163;}
+.pr-badge{display:inline-block;font-size:9px;font-weight:800;letter-spacing:.8px;padding:2px 7px;border-radius:999px;background:linear-gradient(120deg,#ffd27a,#ffb347);color:#2a1600;margin-left:6px;vertical-align:2px;}
+.wrapped-card{background:linear-gradient(150deg,rgba(255,210,122,.10),rgba(95,211,255,.06) 60%),var(--card);border-color:rgba(255,210,122,.3);}
+.wrapped-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}
+.wrapped-grid .w{background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:var(--r-md);padding:14px;}
+.wrapped-grid .w b{display:block;font-family:'Unbounded',sans-serif;font-size:26px;font-weight:700;line-height:1.1;}
+.wrapped-grid .w span{font-size:10px;color:var(--fg-dim);text-transform:uppercase;letter-spacing:1px;font-weight:700;}
+#breakCard[hidden],#wrappedCard[hidden]{display:none;}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important;}}
 @media (min-width:700px){.brand{font-size:44px}.countdown{width:112px;height:112px}}
 </style>
@@ -356,6 +378,10 @@ select.sess-select{border-radius:999px;padding:8px 14px;background:rgba(95,211,2
 
   <!-- TODAY -->
   <div class="panel active" id="panel-today">
+    <div class="card backup-nudge" id="backupNudge" hidden>
+      <div class="bn-text"><div class="card-title" style="margin-bottom:4px;">Back up your data</div><div class="bn-sub" id="backupNudgeSub">Your data only lives in this browser.</div></div>
+      <button class="btn bn-btn" type="button" data-backup>Back up</button>
+    </div>
     <div class="card truth-card">
       <div class="card-title">Today's Truth</div>
       <div class="truth-text" id="dailyTruth"></div>
@@ -405,6 +431,10 @@ select.sess-select{border-radius:999px;padding:8px 14px;background:rgba(95,211,2
 
   <!-- TRAIN -->
   <div class="panel" id="panel-train">
+    <div class="card truth-card" id="breakCard" hidden>
+      <div class="card-title" id="breakTitle">Christmas break</div>
+      <div class="coach-note" id="breakText"></div>
+    </div>
     <div class="card truth-card" id="coachNoteCard" style="display:none;">
       <div class="deficit-box" style="margin-bottom:12px;"><div class="card-title" style="margin:0;">Coach Update <span class="pill" id="coachNoteDate"></span></div><button class="entry-del" id="coachNoteDismiss" aria-label="Dismiss">✕</button></div>
       <div class="coach-note" id="coachNoteText"></div>
@@ -560,6 +590,16 @@ select.sess-select{border-radius:999px;padding:8px 14px;background:rgba(95,211,2
 
   <!-- PROGRESS -->
   <div class="panel" id="panel-progress">
+    <div class="card wrapped-card" id="wrappedCard" hidden>
+      <div class="card-title">Winter Arc · Wrapped</div>
+      <div class="wrapped-grid" id="wrappedGrid"></div>
+      <div class="subtle-note" id="wrappedNote"></div>
+    </div>
+    <div class="card" id="prCard">
+      <div class="deficit-box" style="margin-bottom:4px;"><div class="card-title" style="margin:0;">Personal Records</div><span class="pill" id="prPill">Winter Arc</span></div>
+      <div class="pr-count"><span id="prCount">0</span><small>PRs this arc</small></div>
+      <div id="prList"></div>
+    </div>
     <div class="card">
       <div class="card-title">Body Composition</div>
       <div class="row2">
@@ -601,7 +641,9 @@ select.sess-select{border-radius:999px;padding:8px 14px;background:rgba(95,211,2
     </div>
 
     <div class="card">
-      <button class="btn ghost" id="exportBtn">Export JSON</button>
+      <div class="card-title">Backup</div>
+      <button class="btn" id="exportBtn" type="button" data-backup>Back up now</button>
+      <div class="subtle-note" id="backupInfo" style="margin:8px 0 12px;"></div>
       <div style="height:10px;"></div>
       <input type="file" id="importFile" accept=".json" style="display:none;">
       <button class="btn ghost" id="importBtn">Import JSON</button>
@@ -615,6 +657,13 @@ select.sess-select{border-radius:999px;padding:8px 14px;background:rgba(95,211,2
 const START_DATE = new Date('2026-10-01T00:00:00');
 const END_DATE = new Date('2026-12-24T00:00:00');
 const TOTAL_DAYS = Math.round((END_DATE-START_DATE)/86400000)+1;
+// what comes after the arc: a short Christmas break, then the next phase
+const NEXT_PHASE = {name:'Phase 2', start:'2027-01-02'};
+function phaseState(){
+  const t = todayKey(), endK = dateKey(END_DATE);
+  if(t <= endK) return 'arc';
+  return t < NEXT_PHASE.start ? 'break' : 'next';
+}
 const STORE_KEY = 'winterArcData';
 // the app's day runs until 4am, so late-night logging counts for the day you actually lived
 const DAY_ROLLOVER_HOURS = 4;
@@ -737,6 +786,24 @@ function renderHeader(){
   const daysLeft = Math.max(0, Math.round(msLeft/86400000));
   document.getElementById('daysLeft').textContent = daysLeft;
   { const tot = Math.round((END_DATE-START_DATE)/86400000); const cd = document.querySelector('.countdown'); if(cd) cd.style.setProperty('--arc', Math.min(1, Math.max(0, (tot-daysLeft)/tot)).toFixed(3)); }
+  { const ph = phaseState(), cd = document.querySelector('.countdown'), lbl = cd && cd.querySelector('.lbl');
+    const eb = document.querySelector('header .eyebrow'), br = document.querySelector('header .brand'), tg = document.querySelector('header .tagline');
+    const nextStart = new Date(NEXT_PHASE.start+'T00:00:00');
+    if(ph==='break'){
+      const left = Math.round((nextStart - todayMidnight)/86400000), span = Math.round((nextStart - END_DATE)/86400000);
+      document.getElementById('daysLeft').textContent = left; if(lbl) lbl.textContent = 'days to '+NEXT_PHASE.name;
+      if(cd) cd.style.setProperty('--arc', Math.min(1, Math.max(0, (span-left)/span)).toFixed(3));
+      if(eb) eb.textContent = 'WINTER ARC · COMPLETE';
+      if(tg) tg.textContent = 'Arc done. Rest, eat well, back on '+nextStart.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'.';
+    } else if(ph==='next'){
+      const day = Math.round((todayMidnight - nextStart)/86400000)+1;
+      document.getElementById('daysLeft').textContent = day; if(lbl) lbl.textContent = NEXT_PHASE.name+' day';
+      if(cd) cd.style.setProperty('--arc', Math.min(1, day/84).toFixed(3));
+      if(eb) eb.textContent = NEXT_PHASE.name.toUpperCase()+' · FROM '+nextStart.toLocaleDateString('en-GB',{day:'numeric',month:'short'}).toUpperCase();
+      if(br) br.innerHTML = 'PHASE <span>TWO</span>';
+      if(tg) tg.textContent = 'Locked in again. Same rules, heavier numbers.';
+    }
+  }
 
   const dow = now.getDay();
   const ct = currentTemplate();
@@ -1240,14 +1307,36 @@ function renderSavingsList(){
 }
 
 /* ---------- EXPORT / IMPORT ---------- */
-document.getElementById('exportBtn').addEventListener('click',()=>{
-  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'winter-arc-backup-'+todayKey()+'.json';
-  a.click();
-  URL.revokeObjectURL(url);
-});
+async function backupNow(){
+  const name = 'winter-arc-backup-'+todayKey()+'.json';
+  const json = JSON.stringify(data,null,2);
+  const mark = ()=>{ data.lastBackup = todayKey(); data.lastBackupAt = Date.now(); saveData(); renderBackup(); toast('Backed up'); };
+  try{
+    const file = new File([json], name, {type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:'Winter Arc backup'});
+      mark(); return;
+    }
+  }catch(err){ if(err && err.name==='AbortError') return; }
+  const url = URL.createObjectURL(new Blob([json], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1500);
+  mark();
+}
+document.addEventListener('click', e=>{ if(e.target.closest('[data-backup]')) backupNow(); });
+function renderBackup(){
+  const lb = data.lastBackup, imp = data.train && data.train.lastImport ? data.train.lastImport.date : null;
+  const age = lb ? Math.round((new Date(todayKey()) - new Date(lb))/86400000) : null;
+  const info = document.getElementById('backupInfo');
+  if(info) info.textContent = lb ? `Last backup: ${new Date(lb).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}${age===0?' (today)':age===1?' (yesterday)':` (${age} days ago)`}. On iPhone, pick "Save to Files" and choose iCloud Drive.` : 'Never backed up. On iPhone, pick "Save to Files" and choose iCloud Drive.';
+  const need = !lb || age>=3 || (imp && imp>lb);
+  const nudge = document.getElementById('backupNudge');
+  if(nudge){
+    nudge.hidden = !need;
+    const sub = document.getElementById('backupNudgeSub');
+    if(sub) sub.textContent = !lb ? 'Never backed up. Your data only lives in this browser.' : (imp && imp>lb) ? 'New sessions imported since your last backup.' : `Last backup was ${age} days ago.`;
+  }
+}
 document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
 document.getElementById('importFile').addEventListener('change', e=>{
   const file = e.target.files[0];
@@ -1368,6 +1457,42 @@ function nameIndex(){
   return idx;
 }
 function sessionKeys(){ return Object.keys(data.train.sessions).sort(); }
+// every time a lift beat its best ever estimated 1-rep max
+let _prCache = {key:null, val:[]};
+function prList(){
+  const keys = sessionKeys(), ck = keys.length+'|'+(keys[keys.length-1]||'')+'|'+JSON.stringify(data.train.sessions[keys[keys.length-1]]||'').length;
+  if(_prCache.key===ck) return _prCache.val;
+  const idx = nameIndex(), best = {}, out = [];
+  keys.forEach(k=>{
+    const per = {};
+    data.train.sessions[k].sets.forEach(st=>{
+      const w = +st[1]||0, r = +st[2]||0; if(!(w>0 && r>0)) return;
+      const id = idx[norm(st[0])] || ('x:'+norm(st[0]));
+      const e1 = w*(1+r/30);
+      if(!per[id] || e1>per[id].e1) per[id] = {e1, w, r, raw:st[0]};
+    });
+    Object.entries(per).forEach(([id,v])=>{
+      const prev = best[id];
+      if(prev && v.e1 > prev.e1*1.005) out.push({date:k, id, name: id.startsWith('x:') ? v.raw : (getEx(id)?getEx(id).name:v.raw), w:v.w, r:v.r, e1:v.e1, prevE1:prev.e1});
+      if(!prev || v.e1>prev.e1) best[id] = {e1:v.e1};
+    });
+  });
+  _prCache = {key:ck, val:out};
+  return out;
+}
+function renderPRs(){
+  const startK = dateKey(START_DATE), endK = dateKey(END_DATE);
+  const arc = prList().filter(p=>p.date>=startK && p.date<=endK);
+  const after = prList().filter(p=>p.date>endK);
+  const showing = (todayKey()>=NEXT_PHASE.start && after.length) ? after : arc;
+  document.getElementById('prPill').textContent = showing===after ? NEXT_PHASE.name : 'Winter Arc';
+  document.getElementById('prCount').textContent = showing.length;
+  document.querySelector('.pr-count small').textContent = showing===after ? 'PRs this phase' : 'PRs this arc';
+  const list = document.getElementById('prList');
+  const recent = showing.slice(-8).reverse();
+  list.innerHTML = recent.length ? recent.map(p=>`<div class="pr-row"><span class="d">${p.date.slice(8)}/${p.date.slice(5,7)}</span><span class="n">${esc(p.name)}<small>${fmtW(p.w)}kg × ${p.r}</small></span><span class="g">+${Math.round((p.e1/p.prevE1-1)*100)}%</span></div>`).join('')
+    : '<div class="entry-empty">No PRs yet. Beat your best set on any lift and it shows here.</div>';
+}
 // snap a weight to what the machine actually has (pin stack) or to its increment
 function snapW(ex, v, mode){
   if(ex.stack && ex.stack.length){
@@ -1881,8 +2006,10 @@ document.getElementById('csvFile').addEventListener('change', e=>{
   const reader = new FileReader();
   reader.onload = evt=>{
     try{
+      const prBefore = prList().length;
       const r = importSetgraph(evt.target.result);
-      toast(`Imported ${r.total} sessions (${r.added} new)`);
+      const prN = prList().length;
+      toast(`Imported ${r.total} sessions (${r.added} new)` + (prBefore>0 && prN>prBefore ? ` · ${prN-prBefore} new PR${prN-prBefore>1?'s':''} 🏆` : ''));
       renderAll();
     }catch(err){ toast('Not a SetGraph set export'); }
     e.target.value = '';
@@ -2128,7 +2255,9 @@ function renderReview(){
   const open = r.deload ? pickCoachLine(DL[r.tier], 1) : pickCoachLine(REVIEW_LINES[r.tier].open, 1), close = r.deload ? pickCoachLine(DLc, 2) : pickCoachLine(REVIEW_LINES[r.tier].close, 2);
   let html = `<div style="font-weight:700;color:var(--fg);margin-bottom:6px;">${open}</div>`;
   if(r.compared) html += `<div class="d" style="font-family:'JetBrains Mono',monospace;font-size:11px;margin-bottom:12px;color:var(--fg-dim);">${r.deload ? `DELOAD · ${r.beat} on point · ${r.dropped} overdone` : `${r.beat} beat · ${r.held} matched · ${r.dropped} dropped`}</div>`;
-  html += r.rows.map(x=>`<div class="rv-row"><span class="rv-ic" style="color:${col[x.tag]}">${icon[x.tag]}</span><div><div class="rv-name">${esc(x.name)} <span class="rv-sets">${x.setsTxt}</span></div><div class="rv-msg">${x.msg}</div></div></div>`).join('');
+  const prSet = new Set(prList().filter(p=>p.date===key).map(p=>p.name));
+  if(prSet.size) html += `<div class="rv-prline">🏆 ${prSet.size} new PR${prSet.size>1?'s':''} this session</div>`;
+  html += r.rows.map(x=>`<div class="rv-row"><span class="rv-ic" style="color:${col[x.tag]}">${icon[x.tag]}</span><div><div class="rv-name">${esc(x.name)}${prSet.has(x.name)?'<span class="pr-badge">PR</span>':''} <span class="rv-sets">${x.setsTxt}</span></div><div class="rv-msg">${x.msg}</div></div></div>`).join('');
   if(r.flags.length) html += `<div class="divider-lbl">Coach flags</div>` + r.flags.map(f=>`<div style="margin-bottom:8px;">${f}</div>`).join('');
   html += `<div style="margin-top:10px;padding-top:12px;border-top:1px solid var(--border);">${close}</div>`;
   document.getElementById('reviewText').innerHTML = html;
@@ -2501,6 +2630,36 @@ function renderAll(){
   renderSavingsList();
   renderBodyLogList();
   renderCharts();
+  renderBackup();
+  renderPRs();
+  renderPhase();
+}
+function renderPhase(){
+  const ph = phaseState(), endK = dateKey(END_DATE), startK = dateKey(START_DATE);
+  const bc = document.getElementById('breakCard');
+  if(bc){
+    bc.hidden = ph!=='break';
+    if(ph==='break') document.getElementById('breakText').textContent = `The Winter Arc is done. No set plan until ${new Date(NEXT_PHASE.start+'T00:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}. If you train, the session below still tracks. Before ${NEXT_PHASE.name} starts, send me your SetGraph export and a weigh-in and we set the next block up.`;
+  }
+  const wc = document.getElementById('wrappedCard');
+  if(!wc) return;
+  wc.hidden = !(todayKey() >= endK);
+  if(wc.hidden) return;
+  const keys = sessionKeys().filter(k=>k>=startK && k<=endK && data.train.sessions[k].sets.length);
+  const prs = prList().filter(p=>p.date>=startK && p.date<=endK).length;
+  const idx = nameIndex(), first = {}, last = {};
+  keys.forEach(k=>{
+    const per = {};
+    data.train.sessions[k].sets.forEach(st=>{ const id = idx[norm(st[0])]; if(!id) return; const e1 = (+st[1]||0)*(1+(+st[2]||0)/30); if(!per[id] || e1>per[id]) per[id] = e1; });
+    Object.entries(per).forEach(([id,e1])=>{ if(!first[id]) first[id] = {k, e1}; last[id] = {k, e1}; });
+  });
+  const ids = Object.keys(first).filter(id=>last[id] && last[id].k>first[id].k);
+  const up = ids.filter(id=>last[id].e1>first[id].e1*1.005).length;
+  const wts = weightSeries().filter(p=>p.date>=startK && p.date<=endK);
+  const wd = wts.length>1 ? (wts[wts.length-1].v - wts[0].v) : null;
+  const cell = (v,l)=>`<div class="w"><b>${v}</b><span>${l}</span></div>`;
+  document.getElementById('wrappedGrid').innerHTML = cell(keys.length,'Sessions') + cell(prs,'PRs') + cell(`${up}/${ids.length}`,'Lifts stronger') + cell(wd==null?'–':(wd>0?'+':'')+wd.toFixed(1)+' lb','Weight change');
+  document.getElementById('wrappedNote').textContent = wd==null ? 'No weigh-ins logged during the arc, so there is no weight change to show.' : '';
 }
 renderAll();
 setInterval(renderHeader, 60000);
